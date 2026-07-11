@@ -1,0 +1,771 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVerse | Premium Movie Ticket Booking</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=1.1">
+</head>
+<body class="dark-theme">
+    
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="logo">
+                <span class="logo-accent"><i class="fa-solid fa-ticket-simple"></i></span> CineVerse
+            </a>
+            
+            <div class="search-bar-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="global-search-input" placeholder="Search movies by title, genre, language...">
+            </div>
+
+            <div class="location-selector-wrapper">
+                <i class="fa-solid fa-location-dot location-icon"></i>
+                <select id="location-select">
+                    <option value="All">All Cities</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi NCR">Delhi NCR</option>
+                    <option value="Pune">Pune</option>
+                </select>
+            </div>
+
+            <nav class="nav-links">
+                <a href="#home" class="nav-item active" id="nav-home"><i class="fa-solid fa-compass"></i> Explore</a>
+                <a href="#bookings" class="nav-item customer-only" id="nav-bookings"><i class="fa-solid fa-clapperboard"></i> My Bookings</a>
+                <a href="#admin-dashboard" class="nav-item admin-only" id="nav-admin"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            </nav>
+
+            <div class="auth-buttons" id="auth-header-actions">
+                <!-- Swapped dynamically via JS -->
+                <a href="#login" class="btn btn-secondary">Login</a>
+                <a href="#register" class="btn btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Alert / Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        
+        <!-- PAGE 1: HOME PAGE -->
+        <section id="page-home" class="spa-page active">
+            <!-- Hero Featured Banner -->
+            <div class="hero-banner">
+                <div class="hero-slider" id="hero-slider-container">
+                    <!-- Loaded dynamically via JS -->
+                    <div class="hero-slide active" style="background-image: linear-gradient(to top, var(--bg-primary), transparent), url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200');">
+                        <div class="slide-content">
+                            <span class="slide-badge">Now Showing</span>
+                            <h1 class="slide-title">Leo</h1>
+                            <p class="slide-meta"><span class="rating"><i class="fa-solid fa-star text-gold"></i> 8.2</span> &bull; Tamil &bull; 2h 44m &bull; Action</p>
+                            <p class="slide-desc">An action-packed thriller following the journey of a cafe owner who becomes the target of a drug cartel.</p>
+                            <a href="#movie/m1" class="btn btn-primary"><i class="fa-solid fa-play"></i> Get Tickets</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-dots" id="slider-dots-container"></div>
+            </div>
+
+            <!-- Trending Movies Carousel / Row -->
+            <div class="section-container trending-section-container">
+                <h2 class="section-title">🔥 Trending Now</h2>
+                <div class="trending-scroll-container">
+                    <div class="trending-cards-wrapper" id="trending-grid-container">
+                        <!-- Loaded dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories / Filter Pills -->
+            <div class="section-container">
+                <div class="category-filter-bar">
+                    <h2 class="section-title">Browse Movies</h2>
+                    <div class="filter-pills">
+                        <button class="pill active" data-filter="all">All</button>
+                        <button class="pill" data-filter="genre/Action">Action</button>
+                        <button class="pill" data-filter="genre/Sci-Fi">Sci-Fi</button>
+                        <button class="pill" data-filter="language/Telugu">Telugu</button>
+                        <button class="pill" data-filter="language/Hindi">Hindi</button>
+                        <button class="pill" data-filter="language/Tamil">Tamil</button>
+                        <button class="pill" data-filter="language/English">English</button>
+                    </div>
+                </div>
+
+                <!-- Movies Grids -->
+                <div class="movies-grid" id="movies-grid-container">
+                    <!-- Dynamic movie cards -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: MOVIE DETAILS -->
+        <section id="page-movie-detail" class="spa-page">
+            <div class="movie-detail-banner" id="movie-detail-banner-bg"></div>
+            <div class="section-container movie-detail-grid">
+                
+                <!-- Left Poster Column -->
+                <div class="movie-poster-card-col">
+                    <img id="movie-detail-poster" src="" alt="Movie Poster" class="detail-poster">
+                    <button class="btn btn-block btn-secondary btn-trailer" id="movie-detail-trailer-btn"><i class="fa-brands fa-youtube text-red"></i> Watch Trailer</button>
+                </div>
+                
+                <!-- Right Info Column -->
+                <div class="movie-info-col">
+                    <div class="detail-header">
+                        <h1 id="movie-detail-title" class="detail-title">Movie Title</h1>
+                        <div class="detail-meta-row">
+                            <span class="detail-meta-pill rating-pill"><i class="fa-solid fa-star text-gold"></i> <span id="movie-detail-rating">8.9</span></span>
+                            <span class="detail-meta-pill" id="movie-detail-genre">Sci-Fi</span>
+                            <span class="detail-meta-pill" id="movie-detail-language">Telugu</span>
+                            <span class="detail-meta-pill" id="movie-detail-duration">3h</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3>Synopsis</h3>
+                        <p id="movie-detail-description" class="detail-description">Movie synopsis here...</p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3>Cast & Crew</h3>
+                        <div class="cast-row">
+                            <div class="cast-member">
+                                <div class="cast-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                                <span>Lead Actor</span>
+                            </div>
+                            <div class="cast-member">
+                                <div class="cast-avatar"><i class="fa-solid fa-user-tie"></i></div>
+                                <span>Co-Star</span>
+                            </div>
+                            <div class="cast-member">
+                                <div class="cast-avatar"><i class="fa-solid fa-user-shield"></i></div>
+                                <span>Director</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Available Theatres and Show Schedules -->
+                    <div class="detail-section showtimes-section">
+                        <h3>Available Shows</h3>
+                        <div class="schedule-container" id="show-schedule-container">
+                            <!-- Populated Dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Reviews Section -->
+                    <div class="detail-section reviews-section-wrapper">
+                        <div class="reviews-section-header">
+                            <h3><i class="fa-solid fa-comments"></i> Audience Reviews</h3>
+                        </div>
+                        
+                        <!-- Review Input Area -->
+                        <div id="movie-review-form-container" class="review-form-card card-glass">
+                            <!-- Populated Dynamically via JS (Write Review Form or Login Prompt) -->
+                        </div>
+
+                        <!-- Existing Reviews List -->
+                        <div class="reviews-list" id="movie-reviews-list">
+                            <!-- Populated Dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: SEAT BOOKING -->
+        <section id="page-book-seats" class="spa-page">
+            <div class="section-container seat-booking-container">
+                
+                <!-- Left Screen & Seat Layout Column -->
+                <div class="seat-layout-card">
+                    <div class="show-summary-bar">
+                        <div>
+                            <h2 id="booking-movie-title">Movie Title</h2>
+                            <p id="booking-show-details">Theatre Name | Screen 1 | 2026-07-15 | 10:00 AM</p>
+                        </div>
+                        <a href="#home" class="btn btn-sm btn-secondary"><i class="fa-solid fa-arrow-left"></i> Change Show</a>
+                    </div>
+                    
+                    <!-- Screen visualizer -->
+                    <div class="screen-visualizer">
+                        <div class="screen-line"></div>
+                        <span>SCREEN THIS WAY</span>
+                    </div>
+                    
+                    <!-- Seats Grid -->
+                    <div class="seats-interactive-grid" id="seats-grid-layout">
+                        <!-- Seats dynamically inserted from row A to J, col 1 to 12 -->
+                    </div>
+                    
+                    <!-- Seat Legends -->
+                    <div class="seat-legend-row">
+                        <div class="legend-item"><span class="seat-box available"></span> Available</div>
+                        <div class="legend-item"><span class="seat-box selected"></span> Selected</div>
+                        <div class="legend-item"><span class="seat-box booked"></span> Booked</div>
+                    </div>
+                </div>
+
+                <!-- Right Checkout summary Column -->
+                <div class="checkout-card">
+                    <h3 class="checkout-title">Booking Summary</h3>
+                    <div class="checkout-details-list">
+                        <div class="checkout-row">
+                            <span>Movie Ticket Price</span>
+                            <span id="checkout-base-price">Rs. 0.00</span>
+                        </div>
+                        <div class="checkout-row">
+                            <span>Selected Seats</span>
+                            <strong id="checkout-selected-seats">None</strong>
+                        </div>
+                        <div class="checkout-row border-top">
+                            <span>Convenience Fee (10%)</span>
+                            <span id="checkout-fees">Rs. 0.00</span>
+                        </div>
+                        <div class="checkout-row total-row">
+                            <span>Total Amount</span>
+                            <span id="checkout-total-amount">Rs. 0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-method-section">
+                        <h4>Select Payment Method</h4>
+                        <div class="payment-methods">
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="UPI" checked>
+                                <span class="payment-label"><i class="fa-solid fa-mobile-screen-button"></i> UPI / QR Code</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="Credit/Debit Card">
+                                <span class="payment-label"><i class="fa-solid fa-credit-card"></i> Credit / Debit Card</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="Wallet">
+                                <span class="payment-label"><i class="fa-solid fa-wallet"></i> Digital Wallet</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="Cash at Counter">
+                                <span class="payment-label"><i class="fa-solid fa-money-bill-1-wave"></i> Cash at Counter</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-block btn-checkout-pay" id="confirm-booking-btn">Confirm Payment & Book</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: BOOKING HISTORY / TICKETS -->
+        <section id="page-bookings" class="spa-page">
+            <div class="section-container">
+                <div class="section-header-row">
+                    <h2 class="section-title">My Bookings</h2>
+                    <span class="sub-text">View your tickets and cancel upcoming shows</span>
+                </div>
+                
+                <div class="bookings-list" id="bookings-history-list">
+                    <!-- Populated dynamically with beautiful premium tickets -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: USER PROFILE -->
+        <section id="page-profile" class="spa-page">
+            <div class="section-container profile-container">
+                <div class="profile-card card-glass">
+                    <div class="profile-header">
+                        <div class="profile-avatar"><i class="fa-solid fa-user-circle"></i></div>
+                        <h2 id="profile-card-name">User Name</h2>
+                        <span id="profile-card-email">email@domain.com</span>
+                    </div>
+                    
+                    <form id="profile-form" class="profile-form-body">
+                        <div class="form-group">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-phone">Phone Number</label>
+                            <input type="text" id="profile-phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-password">Change Password (leave blank to keep current)</label>
+                            <input type="password" id="profile-password" placeholder="New Password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Update Profile Details</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 6: LOGIN PAGE -->
+        <section id="page-login" class="spa-page">
+            <div class="auth-card-container">
+                <div class="auth-card card-glass">
+                    <h2>Welcome Back</h2>
+                    <p class="auth-subtitle">Login to book tickets instantly</p>
+                    
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="login-email">Email Address</label>
+                            <input type="email" id="login-email" required placeholder="name@domain.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    </form>
+                    <p class="auth-footer">Don't have an account? <a href="#register">Sign Up</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: REGISTER PAGE -->
+        <section id="page-register" class="spa-page">
+            <div class="auth-card-container">
+                <div class="auth-card card-glass">
+                    <h2>Create Account</h2>
+                    <p class="auth-subtitle">Join us for premium cinematic experiences</p>
+                    
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="register-name">Full Name</label>
+                            <input type="text" id="register-name" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email">Email Address</label>
+                            <input type="email" id="register-email" required placeholder="john@domain.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-phone">Phone Number</label>
+                            <input type="text" id="register-phone" placeholder="9876543210">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password">Password</label>
+                            <input type="password" id="register-password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-role">Register As</label>
+                            <select id="register-role">
+                                <option value="customer" selected>Customer</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+                    </form>
+                    <p class="auth-footer">Already have an account? <a href="#login">Login</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 8: ADMIN DASHBOARD -->
+        <section id="page-admin-dashboard" class="spa-page admin-only">
+            <div class="section-container">
+                <div class="dashboard-header">
+                    <h2>Admin Management Console</h2>
+                    <div class="admin-tab-bar">
+                        <button class="admin-tab active" data-target="admin-tab-stats">Overview</button>
+                        <button class="admin-tab" data-target="admin-tab-movies">Movies</button>
+                        <button class="admin-tab" data-target="admin-tab-theatres">Theatres</button>
+                        <button class="admin-tab" data-target="admin-tab-shows">Shows</button>
+                        <button class="admin-tab" data-target="admin-tab-bookings">Bookings</button>
+                        <button class="admin-tab" data-target="admin-tab-users">Users</button>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 1: OVERVIEW / STATS -->
+                <div id="admin-tab-stats" class="admin-content active">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-film"></i></div>
+                            <div class="kpi-info">
+                                <h4 id="kpi-movies">0</h4>
+                                <span>Total Movies</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-building-user"></i></div>
+                            <div class="kpi-info">
+                                <h4 id="kpi-theatres">0</h4>
+                                <span>Theatres</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-ticket"></i></div>
+                            <div class="kpi-info">
+                                <h4 id="kpi-bookings">0</h4>
+                                <span>Total Bookings</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+                            <div class="kpi-info">
+                                <h4 id="kpi-users">0</h4>
+                                <span>Registered Users</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card kpi-highlight">
+                            <div class="kpi-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                            <div class="kpi-info">
+                                <h4 id="kpi-revenue">Rs. 0</h4>
+                                <span>Total Revenue</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue chart and top performing movies row -->
+                    <div class="admin-panels-row">
+                        <div class="panel-card flex-2">
+                            <h3>Revenue Trends</h3>
+                            <div class="revenue-chart-placeholder" id="revenue-dates-list">
+                                <!-- Grouped listings -->
+                            </div>
+                        </div>
+                        <div class="panel-card flex-1">
+                            <h3>Top Rated / Performing Movies</h3>
+                            <div class="top-movies-list" id="top-movies-container">
+                                <!-- Top movies ranking -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 2: MOVIE MANAGEMENT -->
+                <div id="admin-tab-movies" class="admin-content">
+                    <div class="panel-header-actions">
+                        <h3>Movie Inventory</h3>
+                        <button class="btn btn-sm btn-primary" onclick="document.getElementById('modal-add-movie').style.display='flex'"><i class="fa-solid fa-plus"></i> Add Movie</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Poster</th>
+                                    <th>Title</th>
+                                    <th>Genre</th>
+                                    <th>Language</th>
+                                    <th>Duration</th>
+                                    <th>Rating</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-movies-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 3: THEATRE MANAGEMENT -->
+                <div id="admin-tab-theatres" class="admin-content">
+                    <div class="panel-header-actions">
+                        <h3>Theatres & Screens</h3>
+                        <button class="btn btn-sm btn-primary" onclick="document.getElementById('modal-add-theatre').style.display='flex'"><i class="fa-solid fa-plus"></i> Add Theatre</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Theatre Name</th>
+                                    <th>City</th>
+                                    <th>Address</th>
+                                    <th>Screens Count</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-theatres-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 4: SHOW MANAGEMENT -->
+                <div id="admin-tab-shows" class="admin-content">
+                    <div class="panel-header-actions">
+                        <h3>Show Schedules</h3>
+                        <button class="btn btn-sm btn-primary" id="btn-open-add-show-modal"><i class="fa-solid fa-plus"></i> Add Show</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Movie</th>
+                                    <th>Theatre</th>
+                                    <th>Screen</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-shows-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 5: BOOKING MANAGEMENT -->
+                <div id="admin-tab-bookings" class="admin-content">
+                    <div class="panel-header-actions">
+                        <h3>Customer Bookings</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Customer</th>
+                                    <th>Movie</th>
+                                    <th>Seats</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 6: USER MANAGEMENT -->
+                <div id="admin-tab-users" class="admin-content">
+                    <div class="panel-header-actions">
+                        <h3>Registered Users</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Trailer Player Overlay Modal -->
+    <div class="modal" id="modal-trailer-player">
+        <div class="modal-content modal-lg">
+            <span class="modal-close" onclick="document.getElementById('modal-trailer-player').style.display='none'">&times;</span>
+            <div class="video-container">
+                <iframe id="trailer-video-frame" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Movie -->
+    <div class="modal" id="modal-add-movie">
+        <div class="modal-content">
+            <span class="modal-close" onclick="document.getElementById('modal-add-movie').style.display='none'">&times;</span>
+            <h2>Add Movie Listing</h2>
+            <form id="add-movie-form">
+                <div class="form-group">
+                    <label>Movie Title</label>
+                    <input type="text" id="add-movie-title" required placeholder="Leo">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <input type="text" id="add-movie-genre" required placeholder="Action">
+                    </div>
+                    <div class="form-group">
+                        <label>Language</label>
+                        <input type="text" id="add-movie-language" required placeholder="Tamil">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Duration (e.g. 2h 45m)</label>
+                        <input type="text" id="add-movie-duration" placeholder="2h 45m">
+                    </div>
+                    <div class="form-group">
+                        <label>Rating (e.g. 8.5)</label>
+                        <input type="text" id="add-movie-rating" placeholder="8.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Release Date</label>
+                    <input type="date" id="add-movie-release">
+                </div>
+                <div class="form-group">
+                    <label>Poster Image URL</label>
+                    <input type="url" id="add-movie-poster" placeholder="https://unsplash.com/...">
+                </div>
+                <div class="form-group">
+                    <label>Banner Image URL</label>
+                    <input type="url" id="add-movie-banner" placeholder="https://unsplash.com/...">
+                </div>
+                <div class="form-group">
+                    <label>Trailer Youtube Embed URL</label>
+                    <input type="url" id="add-movie-trailer" placeholder="https://www.youtube.com/embed/...">
+                </div>
+                <div class="form-group">
+                    <label>Synopsis Description</label>
+                    <textarea id="add-movie-desc" placeholder="Brief description of the movie..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Movie</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Theatre -->
+    <div class="modal" id="modal-add-theatre">
+        <div class="modal-content">
+            <span class="modal-close" onclick="document.getElementById('modal-add-theatre').style.display='none'">&times;</span>
+            <h2>Add Theatre Location</h2>
+            <form id="add-theatre-form">
+                <div class="form-group">
+                    <label>Theatre Name</label>
+                    <input type="text" id="add-theatre-name" required placeholder="PVR Cinemas">
+                </div>
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" id="add-theatre-city" required placeholder="Hyderabad">
+                </div>
+                <div class="form-group">
+                    <label>Address Details</label>
+                    <input type="text" id="add-theatre-address" placeholder="Inorbit Mall, Madhapur">
+                </div>
+                <div class="form-group">
+                    <label>Number of Screens</label>
+                    <input type="number" id="add-theatre-screens" min="1" value="4">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Theatre</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Show -->
+    <div class="modal" id="modal-add-show">
+        <div class="modal-content">
+            <span class="modal-close" onclick="document.getElementById('modal-add-show').style.display='none'">&times;</span>
+            <h2>Add Show Schedule</h2>
+            <form id="add-show-form">
+                <div class="form-group">
+                    <label>Select Movie</label>
+                    <select id="add-show-movie" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Select Theatre</label>
+                    <select id="add-show-theatre" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Select Screen</label>
+                    <select id="add-show-screen" required></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Show Date</label>
+                        <input type="date" id="add-show-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Show Time (e.g. 10:00 AM)</label>
+                        <input type="text" id="add-show-time" required placeholder="10:00 AM">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ticket Price (Rs.)</label>
+                    <input type="number" id="add-show-price" value="250" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Show</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Premium Footer -->
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="section-container footer-grid">
+                <div class="footer-col footer-brand-col">
+                    <a href="#home" class="footer-logo">
+                        <span class="logo-accent"><i class="fa-solid fa-ticket-simple"></i></span> CineVerse
+                    </a>
+                    <p class="footer-tagline">Your premium destination for movie ticket booking. Experience cinema the way it was meant to be — immersive, seamless, and unforgettable.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-link" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" class="social-link" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-link" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading">Explore</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home"><i class="fa-solid fa-chevron-right"></i> Movies Now Showing</a></li>
+                        <li><a href="#home"><i class="fa-solid fa-chevron-right"></i> Upcoming Releases</a></li>
+                        <li><a href="#home"><i class="fa-solid fa-chevron-right"></i> Trending Movies</a></li>
+                        <li><a href="#home"><i class="fa-solid fa-chevron-right"></i> Top Rated</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading">Help & Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> About Us</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> FAQs</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading">Available In</h4>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Hyderabad</a></li>
+                        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Bengaluru</a></li>
+                        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Chennai</a></li>
+                        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Mumbai</a></li>
+                        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Delhi NCR</a></li>
+                        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Pune</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="section-container footer-bottom-inner">
+                <p>&copy; 2026 CineVerse. All rights reserved. Made with <i class="fa-solid fa-heart" style="color: var(--color-primary);"></i> for cinema lovers.</p>
+                <div class="footer-payment-icons">
+                    <span title="Visa"><i class="fa-brands fa-cc-visa"></i></span>
+                    <span title="Mastercard"><i class="fa-brands fa-cc-mastercard"></i></span>
+                    <span title="PayPal"><i class="fa-brands fa-cc-paypal"></i></span>
+                    <span title="Google Pay"><i class="fa-brands fa-google-pay"></i></span>
+                    <span title="Apple Pay"><i class="fa-brands fa-cc-apple-pay"></i></span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JS App -->
+    <script src="{% static 'js/app.js' %}?v=1.1"></script>
+</body>
+</html>

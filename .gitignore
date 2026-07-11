@@ -1,0 +1,22 @@
+# Environment variables
+.env
+
+# Databases
+db.sqlite3
+db.json
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django local settings / media
+local_settings.py
+media/
+staticfiles/
+
+# IDE files
+.vscode/
+.idea/
+.gemini/
